@@ -1,0 +1,14 @@
+# Core dependencies
+# Install ipex-llm with XPU and serving support:
+#   pip install ipex-llm[xpu,serving] --extra-index-url https://pytorch-extension.intel.com/release-whl/stable/xpu/us/
+vllm
+torch
+numpy
+tqdm
+transformers
+
+# For online benchmarking
+requests
+
+# For throughput benchmarking (async engine)
+uvloop

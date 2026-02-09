@@ -1,0 +1,52 @@
+# vLLM Serving Configuration for IPEX-LLM on Intel XPU
+# =====================================================
+# This file contains default configuration for the vLLM serving pipeline.
+# Override any value via environment variables or command-line arguments.
+
+# Model configuration
+model:
+  path: "meta-llama/Llama-2-7b-chat-hf"  # HuggingFace model ID or local path
+  served_name: "llama-2-7b"               # Model alias exposed via API
+  trust_remote_code: true                  # Allow custom model code from HF
+
+# Quantization
+quantization:
+  load_in_low_bit: "fp8"       # Options: fp8, fp6, fp4, sym_int4, woq_int4, fp16
+  # fp8   - Best quality-to-compression ratio (recommended for serving)
+  # fp6   - Good compression with slightly lower quality
+  # fp4   - Higher compression, more quality loss
+  # sym_int4 - Maximum compression for memory-constrained environments
+
+# Engine parameters
+engine:
+  device: "xpu"                       # Device target (xpu for Intel GPU)
+  dtype: "float16"                    # Compute dtype
+  enforce_eager: true                 # Required for XPU (CUDA graph not supported)
+  tensor_parallel_size: 1             # Number of GPUs for tensor parallelism
+  max_model_len: 2048                 # Maximum sequence length
+  max_num_batched_tokens: 4096        # Maximum tokens in a batch
+  max_num_seqs: 256                   # Maximum concurrent sequences
+  block_size: 8                       # KV cache block size
+  gpu_memory_utilization: 0.95        # Fraction of GPU memory to use
+  disable_async_output_proc: true     # Required for XPU backend
+  distributed_executor_backend: "ray" # Backend for multi-GPU distribution
+
+# Serving
+serving:
+  host: "0.0.0.0"
+  port: 8000
+
+# Sampling defaults (for offline inference)
+sampling:
+  temperature: 0.8
+  top_p: 0.95
+  max_tokens: 256
+
+# Benchmark defaults
+benchmark:
+  num_prompts: 100
+  input_len: 128
+  output_len: 128
+  batch_size: 8
+  num_iters_warmup: 3
+  num_iters: 10
